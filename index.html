@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSP Microbiology Exam</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f4f7fc;
+            padding: 20px;
+            color: #1a2a3a;
+        }
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 30px 35px;
+            position: relative;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #0b2b44;
+            border-bottom: 2px solid #e6edf5;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .progress-bar-wrap {
+            flex: 1;
+            min-width: 120px;
+            height: 8px;
+            background: #e0e7ef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: #2563eb;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        .score-display {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1e3a5f;
+            white-space: nowrap;
+        }
+        .question-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+        .nav-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid #d1d9e6;
+            background: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #4a5a6a;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-dot.active {
+            border-color: #2563eb;
+            background: #2563eb;
+            color: white;
+        }
+        .nav-dot.answered {
+            border-color: #16a34a;
+            background: #dcfce7;
+            color: #14532d;
+        }
+        .nav-dot.incorrect {
+            border-color: #dc2626;
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+        .question-card {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .question-card.active {
+            display: block;
+        }
+        @keyframes fade {
+            0% {
+                opacity: 0.6;
+                transform: translateY(6px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #4b5e77;
+            margin-bottom: 12px;
+        }
+        .q-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #0b1e2e;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .option-item {
+            background: #f9fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option-item:hover:not(.disabled) {
+            background: #eff4ff;
+            border-color: #b3c9f0;
+        }
+        .option-item.selected {
+            border-color: #2563eb;
+            background: #eef4ff;
+        }
+        .option-item.correct-answer {
+            border-color: #16a34a;
+            background: #e6f7ec;
+        }
+        .option-item.wrong-answer {
+            border-color: #dc2626;
+            background: #fde8e8;
+        }
+        .option-item.disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+        .option-letter {
+            font-weight: 700;
+            color: #3b5a7a;
+            width: 28px;
+            flex-shrink: 0;
+        }
+        .explanation-box {
+            background: #f0f5ff;
+            border-left: 5px solid #2563eb;
+            padding: 20px 22px;
+            border-radius: 12px;
+            margin: 20px 0 18px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .explanation-box.show {
+            display: block;
+        }
+        .explanation-box strong {
+            color: #0b2b44;
+        }
+        .explanation-box .trap {
+            background: #fef3c7;
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 3px solid #f59e0b;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: #1d4ed8;
+            transform: scale(1.02);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #15803d;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #cbd5e1;
+        }
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+        .final-score {
+            text-align: center;
+            padding: 30px 10px;
+        }
+        .final-score h2 {
+            font-size: 2.5rem;
+            margin: 10px 0;
+        }
+        .final-score .score-num {
+            color: #2563eb;
+        }
+        .review-item {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            border-left: 5px solid #dc2626;
+        }
+        .review-item.correct-review {
+            border-left-color: #16a34a;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+        .badge-easy {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .badge-mod {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+        .badge-hard {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .hidden {
+            display: none !important;
+        }
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 15px;
+            }
+            .btn-group,
+            .nav-dot {
+                display: none !important;
+            }
+            .explanation-box {
+                display: block !important;
+            }
+            .option-item.disabled {
+                opacity: 1 !important;
+            }
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px;
+            }
+            .q-text {
+                font-size: 1rem;
+            }
+            .btn {
+                padding: 10px 18px;
+                font-size: 0.85rem;
+            }
+            .nav-dot {
+                width: 30px;
+                height: 30px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <h1>📘 RSP Microbiology — Exam Practice</h1>
+
+        <!-- Progress -->
+        <div class="progress-container">
+            <span id="qCounter" style="font-weight:500;">1 / 50</span>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <span class="score-display">✅ <span id="scoreDisplay">0</span></span>
+        </div>
+
+        <!-- Navigation Dots -->
+        <div class="question-nav" id="navDots"></div>
+
+        <!-- Questions Container -->
+        <div id="questionsContainer"></div>
+
+        <!-- Footer Buttons -->
+        <div class="btn-group">
+            <button class="btn btn-outline" id="prevBtn" disabled>◀ Prev</button>
+            <button class="btn btn-primary" id="nextBtn">Next ▶</button>
+        </div>
+
+        <!-- Final Score & Review (hidden initially) -->
+        <div id="finalScreen" class="hidden final-score">
+            <h2>🏁 Exam Complete!</h2>
+            <p style="font-size:1.3rem;">Your Score</p>
+            <div style="font-size:3.5rem; font-weight:700; color:#2563eb;" id="finalScoreNum">0/50</div>
+            <div style="font-size:1.2rem; margin:10px 0 20px;" id="finalPercent">0%</div>
+            <button class="btn btn-success" id="reviewBtn">🔍 Review Incorrect Answers</button>
+            <button class="btn btn-primary" style="margin-left:12px;" id="resetBtn">⟳ Retry Exam</button>
+            <div id="reviewContainer" style="margin-top:30px; text-align:left;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // QUESTIONS ARRAY (50 items, derived from official blueprint)
+        // ============================================================
+        const questions = [{
+            id: 1,
+            text: "A 68-year-old man with chronic alcoholism presents with high fever, productive cough with thick blood-tinged sputum ('currant jelly'), and pleuritic chest pain. Chest X-ray shows right upper lobe consolidation. Gram stain reveals encapsulated Gram-negative bacilli. Which organism is most likely?",
+            options: [
+                "Streptococcus pneumoniae",
+                "Klebsiella pneumoniae",
+                "Pseudomonas aeruginosa",
+                "Haemophilus influenzae"
+            ],
+            correct: 1,
+            explanation: "Klebsiella pneumoniae is classically associated with chronic alcoholism, upper lobe consolidation, and 'currant jelly' sputum. It is a capsulated Gram-negative bacillus.",
+            trap: "S. pneumoniae is Gram-positive diplococcus. Pseudomonas is not encapsulated. H. influenzae is a small coccobacillus.",
+            lo: "Identify Klebsiella pneumoniae by clinical risk factors and morphology.",
+            difficulty: "Easy"
+        }, {
+            id: 2,
+            text: "A sputum sample from a patient with suspected pneumonia is cultured on chocolate agar. After incubation, greyish-white colonies grow. The organism is a pleomorphic Gram-negative coccobacillus. What is the most likely organism?",
+            options: [
+                "Streptococcus pneumoniae",
+                "Mycobacterium tuberculosis",
+                "Haemophilus influenzae",
+                "Moraxella catarrhalis"
+            ],
+            correct: 2,
+            explanation: "Haemophilus influenzae grows on chocolate agar (which provides both X and V factors) and appears as greyish-white colonies. It is a pleomorphic Gram-negative coccobacillus.",
+            trap: "S. pneumoniae grows on blood agar, not chocolate. M. tuberculosis requires Lowenstein-Jensen. Moraxella is a diplococcus.",
+            lo: "Recognize H. influenzae colony morphology and growth requirements.",
+            difficulty: "Easy"
+        }, {
+            id: 3,
+            text: "A Gram-stained sputum smear from a 51-year-old lady with pneumonia shows pink, tiny, pleomorphic organisms. Epithelial cells are also stained pink. What is the correct morphological description?",
+            options: [
+                "Gram-positive cocci in chains",
+                "Gram-negative diplococci",
+                "Pleomorphic Gram-negative coccobacilli",
+                "Acid-fast bacilli"
+            ],
+            correct: 2,
+            explanation: "Pink (Gram-negative) tiny pleomorphic organisms with variable shape (cocci and bacilli) are described as pleomorphic Gram-negative coccobacilli. This is characteristic of H. influenzae.",
+            trap: "Epithelial cells are host cells, not the organism. The arrows point to the tiny pink organisms.",
+            lo: "State morphological characteristics of H. influenzae from a Gram stain.",
+            difficulty: "Easy"
+        }, {
+            id: 4,
+            text: "A 7-year-old unvaccinated child presents with fever, sore throat, and difficulty swallowing. Examination reveals a thick grey pseudomembrane over the tonsils. Throat swab shows pleomorphic Gram-positive bacilli with metachromatic granules. Which test confirms toxin production?",
+            options: [
+                "Catalase test",
+                "CAMP test",
+                "Elek immunodiffusion test",
+                "Coagulase test"
+            ],
+            correct: 2,
+            explanation: "The Elek immunodiffusion test detects diphtheria toxin production by Corynebacterium diphtheriae. Catalase differentiates Staph/Strep, CAMP identifies Group B Strep, and Coagulase identifies S. aureus.",
+            trap: "CAMP is for S. agalactiae, not Diphtheria. Catalase does not detect toxins.",
+            lo: "Select appropriate toxin detection test for Corynebacterium diphtheriae.",
+            difficulty: "Easy"
+        }, {
+            id: 5,
+            text: "A 65-year-old man presents with fever and productive cough. Sputum culture shows alpha-hemolytic Gram-positive cocci on blood agar. The microbiologist suspects Streptococcus pneumoniae but needs to differentiate it from Viridans streptococci. Which test is most useful?",
+            options: [
+                "Bacitracin susceptibility test",
+                "Optochin susceptibility test",
+                "Catalase test",
+                "CAMP test"
+            ],
+            correct: 1,
+            explanation: "Optochin susceptibility test: S. pneumoniae is optochin sensitive (zone of inhibition), while Viridans streptococci are resistant.",
+            trap: "Bacitracin differentiates Group A vs B Strep. Catalase differentiates Staph vs Strep. CAMP identifies Group B Strep.",
+            lo: "Use Optochin to distinguish S. pneumoniae from Viridans group.",
+            difficulty: "Moderate"
+        }, {
+            id: 6,
+            text: "A 41-year-old man from a high TB prevalence country has a positive IGRA. He has no cough, fever, weight loss, or night sweats. Chest X-ray is normal, and sputum smear is negative. What is the most likely interpretation?",
+            options: [
+                "Active pulmonary tuberculosis",
+                "Latent tuberculosis infection",
+                "Acute bacterial pneumonia",
+                "Multidrug-resistant tuberculosis"
+            ],
+            correct: 1,
+            explanation: "IGRA positive + asymptomatic + normal CXR + negative smear = Latent TB (dormant organisms). Active TB requires symptoms or abnormal imaging.",
+            trap: "IGRA positive does NOT mean active disease. It only indicates exposure/infection.",
+            lo: "Differentiate latent from active tuberculosis based on IGRA, CXR, and symptoms.",
+            difficulty: "Moderate"
+        }, {
+            id: 7,
+            text: "A 60-year-old man with poorly controlled diabetes presents with chronic cough, hemoptysis, and a 7-kg weight loss over 4 months. Chest CT shows cavitary lesions in upper lobes. Sputum is positive for acid-fast bacilli on ZN staining. What is the most likely diagnosis?",
+            options: [
+                "Pulmonary tuberculosis",
+                "Klebsiella pneumonia",
+                "Lung abscess",
+                "Bronchogenic carcinoma"
+            ],
+            correct: 0,
+            explanation: "Chronic cough, hemoptysis, weight loss, upper lobe cavitation, and positive ZN stain for AFB are classic for reactivation pulmonary tuberculosis.",
+            trap: "Diabetes is a risk factor for TB reactivation. Klebsiella does not show AFB.",
+            lo: "Diagnose pulmonary tuberculosis from clinical and ZN findings.",
+            difficulty: "Moderate"
+        }, {
+            id: 8,
+            text: "A patient has strong clinical suspicion of pulmonary TB but three sputum smears are negative for AFB. The clinician needs a rapid, more sensitive test. Which investigation is best?",
+            options: [
+                "Repeat Ziehl-Neelsen staining",
+                "Mantoux tuberculin skin test",
+                "IGRA",
+                "GeneXpert MTB/RIF assay"
+            ],
+            correct: 3,
+            explanation: "GeneXpert is a PCR-based test that detects M. tuberculosis DNA and rifampicin resistance in <1 hour. It is more sensitive than smear microscopy.",
+            trap: "IGRA and Mantoux are not rapid (take 24-48 hrs) and do not confirm active disease. Repeat ZN has low sensitivity.",
+            lo: "Select GeneXpert for rapid, sensitive TB diagnosis when smear is negative.",
+            difficulty: "Difficult"
+        }, {
+            id: 9,
+            text: "A 35-year-old man with sore throat has a throat swab culture showing non-motile Gram-positive cocci with beta-hemolytic colonies that are resistant to bacitracin. Which organism is most likely?",
+            options: [
+                "Streptococcus pyogenes",
+                "Streptococcus agalactiae",
+                "Streptococcus pneumoniae",
+                "Streptococcus mutans"
+            ],
+            correct: 1,
+            explanation: "S. agalactiae (Group B Strep) is beta-hemolytic and bacitracin resistant. S. pyogenes (Group A) is bacitracin sensitive.",
+            trap: "Bacitracin sensitive = Group A (S. pyogenes). Resistant = Group B (S. agalactiae).",
+            lo: "Differentiate S. agalactiae from S. pyogenes using bacitracin susceptibility.",
+            difficulty: "Moderate"
+        }, {
+            id: 10,
+            text: "On a blood agar plate, a suspected H. influenzae isolate shows heavy growth around a streak of S. aureus. What factor does S. aureus provide to enable this growth?",
+            options: [
+                "Factor X (hemin)",
+                "Factor V (NAD)",
+                "LPS",
+                "Mycolic acid"
+            ],
+            correct: 1,
+            explanation: "S. aureus is hemolytic and lyses RBCs, releasing Factor V (NAD). Blood agar provides Factor X. H. influenzae requires both.",
+            trap: "Blood agar provides Factor X. Staph provides Factor V. Do not reverse them.",
+            lo: "Describe the principle of satellitism and the role of Factor V.",
+            difficulty: "Difficult"
+        }, {
+            id: 11,
+            text: "A 2-year-old boy presents with fever, barky cough, subcostal retractions, and stridor. Respiratory secretions reveal an enveloped RNA virus with F protein on its surface. What is the causative agent?",
+            options: [
+                "Influenza virus",
+                "Parainfluenza virus",
+                "Respiratory Syncytial Virus (RSV)",
+                "Coronavirus"
+            ],
+            correct: 2,
+            explanation: "RSV causes bronchiolitis and croup in young children, characterized by barking cough, stridor, and retractions. It is an enveloped RNA virus with F (fusion) protein.",
+            trap: "Influenza does not typically present with barky cough in toddlers. Parainfluenza also causes croup, but the transcript specifically highlighted RSV with F protein.",
+            lo: "Identify RSV from clinical features and viral morphology (F protein).",
+            difficulty: "Easy"
+        }, {
+            id: 12,
+            text: "Which component of the Mycobacterium tuberculosis cell wall is primarily responsible for retaining the primary stain during Ziehl-Neelsen staining?",
+            options: [
+                "Lipopolysaccharide",
+                "Peptidoglycan",
+                "Mycolic acid",
+                "Teichoic acid"
+            ],
+            correct: 2,
+            explanation: "Mycolic acid (high lipid content) in the cell wall is responsible for acid-fastness. It retains carbol fuchsin even after acid-alcohol decolorization.",
+            trap: "Peptidoglycan is found in Gram-positive bacteria but does not confer acid-fastness. LPS is for Gram-negative.",
+            lo: "Explain acid-fast staining mechanism (mycolic acid).",
+            difficulty: "Easy"
+        }, {
+            id: 13,
+            text: "A 58-year-old businessman returns from a conference with high fever, dry cough, diarrhea, and confusion. Chest X-ray shows patchy bilateral infiltrates. Gram stain of sputum shows neutrophils but no organisms. Which test most rapidly confirms diagnosis?",
+            options: [
+                "Blood agar culture",
+                "Urinary antigen detection",
+                "Latex agglutination",
+                "Throat swab culture"
+            ],
+            correct: 1,
+            explanation: "Legionella pneumophila causes atypical pneumonia with GI symptoms and confusion. Urinary antigen detection is rapid (hours) and is the test of choice.",
+            trap: "Legionella does not grow on standard blood agar (requires BCYE). Throat swab is not useful.",
+            lo: "Select urinary antigen for rapid Legionella diagnosis.",
+            difficulty: "Difficult"
+        }, {
+            id: 14,
+            text: "A 9-year-old unvaccinated boy has fever, sore throat, and a greyish-white pseudomembrane over the tonsils that bleeds on removal. Gram stain shows pleomorphic Gram-positive bacilli with metachromatic granules. Which test confirms the organism produces the exotoxin?",
+            options: [
+                "Optochin susceptibility test",
+                "Elek immunodiffusion test",
+                "Bacitracin susceptibility test",
+                "CAMP test"
+            ],
+            correct: 1,
+            explanation: "Elek test is used to detect diphtheria toxin production. Metachromatic granules on Albert stain support the diagnosis of Corynebacterium diphtheriae.",
+            trap: "Bacitracin and Optochin are for Streptococci. CAMP is for Group B Strep.",
+            lo: "Confirm diphtheria toxin production using Elek test.",
+            difficulty: "Moderate"
+        }, {
+            id: 15,
+            text: "A 29-year-old migrant worker has a persistent cough, evening fever, drenching night sweats, and progressive weight loss for 10 weeks. ZN stain of sputum shows numerous red, slender acid-fast bacilli. What is the diagnosis?",
+            options: [
+                "Pulmonary tuberculosis",
+                "Leprosy",
+                "Atypical pneumonia",
+                "Necrotizing pneumonia"
+            ],
+            correct: 0,
+            explanation: "Classic TB triad: chronic cough, night sweats, weight loss. ZN positive red bacilli confirms pulmonary TB.",
+            trap: "M. leprae causes leprosy (skin/nerve), not pulmonary. Legionella does not stain with ZN.",
+            lo: "Diagnose pulmonary TB from clinical symptoms and ZN staining.",
+            difficulty: "Easy"
+        }, {
+            id: 16,
+            text: "Electron microscopy of a respiratory virus shows an enveloped particle with hemagglutinin and neuraminidase spike proteins. Which virus is this?",
+            options: [
+                "RSV",
+                "Influenza virus",
+                "Parainfluenza virus",
+                "Adenovirus"
+            ],
+            correct: 1,
+            explanation: "Influenza virus has a lipid envelope with hemagglutinin (HA) and neuraminidase (NA) surface glycoproteins. These are used for subtype classification.",
+            trap: "RSV has F and G proteins, not HA/NA. Parainfluenza has HN and F proteins.",
+            lo: "Describe ultrastructure of Influenza virus (HA/NA).",
+            difficulty: "Moderate"
+        }, {
+            id: 17,
+            text: "A 24-year-old medical student has a positive IGRA during routine screening. She is asymptomatic, CXR is normal, and three sputum smears are negative. What is the correct management interpretation?",
+            options: [
+                "She has active TB and requires isolation",
+                "She has latent TB and is not infectious",
+                "She has MDR-TB",
+                "She has disseminated TB"
+            ],
+            correct: 1,
+            explanation: "IGRA positive without symptoms, normal CXR, and negative smears = Latent TB infection. The patient is NOT infectious.",
+            trap: "Active TB requires clinical symptoms or positive CXR. Latent TB is asymptomatic.",
+            lo: "Interpret positive IGRA in an asymptomatic patient as latent TB.",
+            difficulty: "Moderate"
+        }, {
+            id: 18,
+            text: "A throat swab from a patient with pharyngitis grows beta-hemolytic Gram-positive cocci in chains. The isolate is resistant to bacitracin. Which organism is this?",
+            options: [
+                "Streptococcus pyogenes",
+                "Streptococcus agalactiae",
+                "Staphylococcus aureus",
+                "Enterococcus faecalis"
+            ],
+            correct: 1,
+            explanation: "S. agalactiae (Group B Strep) is beta-hemolytic, Gram-positive cocci in chains, and resistant to bacitracin.",
+            trap: "S. pyogenes is sensitive to bacitracin. Staph is catalase positive and in clusters.",
+            lo: "Identify S. agalactiae using beta-hemolysis and bacitracin resistance.",
+            difficulty: "Moderate"
+        }, {
+            id: 19,
+            text: "Which anti-tuberculous drug inhibits mycolic acid synthesis?",
+            options: [
+                "Rifampicin",
+                "Isoniazid",
+                "Pyrazinamide",
+                "Ethambutol"
+            ],
+            correct: 1,
+            explanation: "Isoniazid (INH) specifically inhibits mycolic acid synthesis in the M. tuberculosis cell wall. It is bactericidal.",
+            trap: "Rifampicin inhibits RNA polymerase. Ethambutol inhibits arabinosyl transferase. Pyrazinamide works in acidic environment.",
+            lo: "Identify Isoniazid mechanism (mycolic acid inhibition).",
+            difficulty: "Difficult"
+        }, {
+            id: 20,
+            text: "A microbiologist uses a test to differentiate Staphylococcus from Streptococcus. Which biochemical test is used?",
+            options: [
+                "Coagulase test",
+                "Catalase test",
+                "CAMP test",
+                "Optochin test"
+            ],
+            correct: 1,
+            explanation: "Catalase test differentiates Staphylococcus (catalase positive) from Streptococcus (catalase negative).",
+            trap: "Coagulase differentiates S. aureus from other Staph. CAMP identifies Group B Strep.",
+            lo: "Explain use of catalase test for Staph vs Strep differentiation.",
+            difficulty: "Easy"
+        }, {
+            id: 21,
+            text: "In the satellitism test, what does blood agar provide for the growth of Haemophilus influenzae?",
+            options: [
+                "Factor V (NAD)",
+                "Factor X (hemin)",
+                "Both Factor X and V",
+                "Hemolysin"
+            ],
+            correct: 1,
+            explanation: "Blood agar provides Factor X (hemin). Factor V is provided by the hemolytic S. aureus. H. influenzae requires both.",
+            trap: "S. aureus provides Factor V, not the blood agar itself.",
+            lo: "Identify that blood agar provides Factor X in satellitism.",
+            difficulty: "Difficult"
+        }, {
+            id: 22,
+            text: "A sputum culture on Lowenstein-Jensen medium shows dry, wrinkled, buff-coloured colonies after 4 weeks. What is the organism?",
+            options: [
+                "Mycobacterium tuberculosis",
+                "Nocardia asteroides",
+                "Actinomyces israelii",
+                "Streptomyces species"
+            ],
+            correct: 0,
+            explanation: "M. tuberculosis produces dry, wrinkled, raised, opaque, buff/cream-tan colonies on LJ medium with slow growth (weeks).",
+            trap: "Nocardia grows on LJ but with different morphology. Actinomyces is anaerobic.",
+            lo: "Recognize M. tuberculosis colony morphology on Lowenstein-Jensen medium.",
+            difficulty: "Easy"
+        }, {
+            id: 23,
+            text: "A child develops acute rheumatic fever 3 weeks after an untreated sore throat. Which organism is the most likely cause?",
+            options: [
+                "Streptococcus agalactiae",
+                "Streptococcus pyogenes",
+                "Streptococcus pneumoniae",
+                "Corynebacterium diphtheriae"
+            ],
+            correct: 1,
+            explanation: "S. pyogenes (Group A Strep) causes acute rheumatic fever and acute post-streptococcal glomerulonephritis as non-suppurative complications.",
+            trap: "S. agalactiae causes neonatal sepsis. S. pneumoniae causes pneumonia.",
+            lo: "State non-suppurative complications of S. pyogenes infection.",
+            difficulty: "Moderate"
+        }, {
+            id: 24,
+            text: "A 39-year-old diabetic man has highly suggestive TB symptoms but three sputum smears are negative. Which test detects Mycobacterium DNA and rifampicin resistance simultaneously?",
+            options: [
+                "ZN staining",
+                "Mantoux test",
+                "GeneXpert MTB/RIF",
+                "IGRA"
+            ],
+            correct: 2,
+            explanation: "GeneXpert MTB/RIF uses PCR to detect M. tuberculosis DNA and mutations conferring rifampicin resistance. Results in <1 hour.",
+            trap: "IGRA and Mantoux detect immune response, not the organism or drug resistance.",
+            lo: "Select GeneXpert for rapid TB diagnosis and rifampicin resistance detection.",
+            difficulty: "Difficult"
+        }, {
+            id: 25,
+            text: "A 68-year-old man with chronic alcoholism has severe pneumonia. Sputum is thick, blood-tinged, and described as 'currant jelly'. What virulence factor contributes to this organism's resistance to phagocytosis?",
+            options: [
+                "Flagella",
+                "Capsule",
+                "Pili",
+                "Lipid A"
+            ],
+            correct: 1,
+            explanation: "Klebsiella pneumoniae has a thick polysaccharide capsule which is anti-phagocytic. This contributes to its virulence and 'currant jelly' sputum.",
+            trap: "Lipid A is endotoxin (LPS). Pili are for adhesion. Flagella are for motility.",
+            lo: "Associate Klebsiella capsule with resistance to phagocytosis.",
+            difficulty: "Moderate"
+        }, {
+            id: 26,
+            text: "A sputum Gram stain shows pink, pleomorphic, tiny bacilli. The organisms are described as coccobacilli. What is the Gram reaction and morphology?",
+            options: [
+                "Gram-positive cocci",
+                "Gram-negative bacilli",
+                "Gram-negative coccobacilli",
+                "Gram-positive bacilli"
+            ],
+            correct: 2,
+            explanation: "Pink = Gram-negative. Tiny pleomorphic organisms with both cocci and bacilli shapes = coccobacilli. This is H. influenzae.",
+            trap: "Coccobacilli are not purely cocci or bacilli. Gram-negative = pink on Gram stain.",
+            lo: "Interpret Gram stain morphology of H. influenzae.",
+            difficulty: "Easy"
+        }, {
+            id: 27,
+            text: "A nasopharyngeal swab from a patient with suspected viral pneumonia shows bright green fluorescence on direct fluorescent antibody (DFA) assay. Which virus is most likely if the test uses anti-influenza antibodies?",
+            options: [
+                "RSV",
+                "Adenovirus",
+                "Influenza virus",
+                "Parainfluenza virus"
+            ],
+            correct: 2,
+            explanation: "Direct fluorescent antibody (DFA) assay using specific monoclonal antibodies can detect Influenza virus antigens in respiratory specimens.",
+            trap: "DFA can detect RSV as well, but the stem specifies anti-influenza antibodies.",
+            lo: "Interpret DFA results for respiratory virus diagnosis.",
+            difficulty: "Moderate"
+        }, {
+            id: 28,
+            text: "A 65-year-old man has pneumonia. Sputum culture grows alpha-hemolytic Gram-positive cocci. The isolate is sensitive to optochin. What is the organism?",
+            options: [
+                "Streptococcus pneumoniae",
+                "Viridans streptococci",
+                "Streptococcus pyogenes",
+                "Staphylococcus aureus"
+            ],
+            correct: 0,
+            explanation: "S. pneumoniae is alpha-hemolytic and optochin sensitive. Viridans streptococci are alpha-hemolytic but optochin resistant.",
+            trap: "Optochin sensitive = S. pneumoniae. Optochin resistant = Viridans.",
+            lo: "Differentiate S. pneumoniae from Viridans using optochin sensitivity.",
+            difficulty: "Moderate"
+        }, {
+            id: 29,
+            text: "Which laboratory test for tuberculosis detects exposure to M. tuberculosis by measuring T-cell release of interferon-gamma?",
+            options: [
+                "Mantoux test",
+                "IGRA",
+                "Ziehl-Neelsen stain",
+                "GeneXpert"
+            ],
+            correct: 1,
+            explanation: "Interferon-Gamma Release Assay (IGRA) measures the release of IFN-γ by T-cells in response to M. tuberculosis-specific antigens (ESAT-6 and CFP-10).",
+            trap: "Mantoux (TST) detects delayed hypersensitivity, not IFN-γ release.",
+            lo: "Describe IGRA as a test for TB exposure.",
+            difficulty: "Difficult"
+        }, {
+            id: 30,
+            text: "A microbiology lab receives a swab from a wound infection. The organism is Gram-positive cocci in clusters and is catalase positive. To confirm Staphylococcus aureus, which test should be performed next?",
+            options: [
+                "Catalase test",
+                "Coagulase test",
+                "Optochin test",
+                "Bacitracin test"
+            ],
+            correct: 1,
+            explanation: "Coagulase test differentiates S. aureus (coagulase positive) from coagulase-negative staphylococci (e.g., S. epidermidis).",
+            trap: "Catalase differentiates Staph (positive) from Strep (negative). Coagulase differentiates S. aureus from others.",
+            lo: "Use coagulase test to identify S. aureus.",
+            difficulty: "Moderate"
+        }, {
+            id: 31,
+            text: "A 58-year-old man with poorly controlled diabetes presents with chronic cough, hemoptysis, and weight loss. He was treated for TB 20 years ago. What type of TB is most likely?",
+            options: [
+                "Primary tuberculosis",
+                "Secondary (reactivation) tuberculosis",
+                "Disseminated tuberculosis",
+                "Congenital tuberculosis"
+            ],
+            correct: 1,
+            explanation: "Reactivation (secondary) TB occurs years after primary infection, especially in immunocompromised states like diabetes. Upper lobe cavitation is classic.",
+            trap: "Primary TB occurs soon after initial infection. Disseminated involves multiple organs.",
+            lo: "Differentiate primary from reactivation tuberculosis.",
+            difficulty: "Moderate"
+        }, {
+            id: 32,
+            text: "A 14-year-old student has a severe sore throat with tonsillar exudates. Throat swab grows beta-hemolytic Gram-positive cocci that are sensitive to bacitracin. What is the organism?",
+            options: [
+                "Streptococcus pyogenes",
+                "Streptococcus agalactiae",
+                "Streptococcus pneumoniae",
+                "Corynebacterium diphtheriae"
+            ],
+            correct: 0,
+            explanation: "S. pyogenes (Group A Strep) is beta-hemolytic, bacitracin sensitive, and causes acute pharyngitis with exudates.",
+            trap: "Bacitracin sensitive = Group A (S. pyogenes). Bacitracin resistant = Group B (S. agalactiae).",
+            lo: "Identify S. pyogenes as a cause of acute bacterial pharyngitis.",
+            difficulty: "Easy"
+        }, {
+            id: 33,
+            text: "During TB pathogenesis, after inhalation of M. tuberculosis, the organism is phagocytosed by alveolar macrophages but survives. What is the next step in granuloma formation?",
+            options: [
+                "Neutrophil infiltration",
+                "Caseous necrosis and formation of Langhans giant cells",
+                "Fibrosis and calcification",
+                "Cavitation and dissemination"
+            ],
+            correct: 1,
+            explanation: "After macrophage phagocytosis, a granuloma forms with epithelioid macrophages and Langhans giant cells. Central caseous necrosis develops.",
+            trap: "Fibrosis occurs later in healing. Cavitation occurs in reactivation.",
+            lo: "Describe the pathogenesis of pulmonary TB (granuloma formation).",
+            difficulty: "Difficult"
+        }, {
+            id: 34,
+            text: "How can Haemophilus influenzae type b (Hib) infections be prevented?",
+            options: [
+                "Live attenuated vaccine",
+                "Hib conjugate vaccine",
+                "BCG vaccine",
+                "DPT vaccine"
+            ],
+            correct: 1,
+            explanation: "Hib conjugate vaccine is used for active immunization against H. influenzae type b, which causes meningitis and pneumonia in children.",
+            trap: "DPT protects against diphtheria, pertussis, tetanus. BCG is for TB.",
+            lo: "Identify Hib vaccination as prevention strategy.",
+            difficulty: "Easy"
+        }, {
+            id: 35,
+            text: "A 58-year-old man with COPD develops atypical pneumonia. He recently stayed in a hotel. What is the most appropriate antibiotic class for empiric treatment?",
+            options: [
+                "Penicillins",
+                "Cephalosporins",
+                "Macrolides",
+                "Aminoglycosides"
+            ],
+            correct: 2,
+            explanation: "Legionella pneumophila (associated with hotel/aerosols) is treated with macrolides (e.g., azithromycin) or fluoroquinolones.",
+            trap: "Penicillins do not cover Legionella (intracellular). Cephalosporins are not effective.",
+            lo: "Treat Legionella pneumonia with macrolides.",
+            difficulty: "Difficult"
+        }, {
+            id: 36,
+            text: "Pyrazinamide is a first-line anti-TB drug that is particularly effective in which environment?",
+            options: [
+                "Neutral pH",
+                "Alkaline pH",
+                "Acidic pH (within macrophages)",
+                "Anaerobic conditions"
+            ],
+            correct: 2,
+            explanation: "Pyrazinamide is active in the acidic environment of phagolysosomes within macrophages. It is a 'sterilizing' drug.",
+            trap: "Rifampicin works in all environments. INH is bactericidal but not pH-dependent.",
+            lo: "Understand pyrazinamide mechanism (acidic pH).",
+            difficulty: "Difficult"
+        }, {
+            id: 37,
+            text: "A throat swab from a patient with a pseudomembrane shows pleomorphic Gram-positive bacilli. The laboratory wants to confirm the organism produces a potent exotoxin. Which test will they perform?",
+            options: [
+                "Optochin test",
+                "Elek immunodiffusion test",
+                "Bacitracin test",
+                "CAMP test"
+            ],
+            correct: 1,
+            explanation: "Elek test detects diphtheria toxin by immunodiffusion (antitoxin vs toxin precipitate).",
+            trap: "Optochin and Bacitracin are for Streptococci. CAMP is for S. agalactiae.",
+            lo: "Perform Elek test for Corynebacterium diphtheriae toxin detection.",
+            difficulty: "Moderate"
+        }, {
+            id: 38,
+            text: "What is the main purpose of using Albert's stain on a throat swab?",
+            options: [
+                "Detect capsules",
+                "Demonstrate metachromatic granules",
+                "Identify acid-fast bacilli",
+                "Differentiate Gram-positive from Gram-negative"
+            ],
+            correct: 1,
+            explanation: "Albert's stain demonstrates metachromatic granules (volutin) in Corynebacterium diphtheriae, which appear as dark blue/black granules.",
+            trap: "ZN is for acid-fast. Gram stain differentiates cell walls.",
+            lo: "Use Albert stain to demonstrate metachromatic granules in Diphtheria.",
+            difficulty: "Moderate"
+        }, {
+            id: 39,
+            text: "A 14-year-old with high fever, severe sore throat, and tonsillar exudates is diagnosed with S. pyogenes pharyngitis. What is the first-line antibiotic treatment?",
+            options: [
+                "Azithromycin",
+                "Cephalexin",
+                "Penicillin",
+                "Doxycycline"
+            ],
+            correct: 2,
+            explanation: "Penicillin remains the drug of choice for S. pyogenes pharyngitis (despite resistance concerns, it is still highly effective).",
+            trap: "Macrolides are alternatives for penicillin-allergic patients, not first-line.",
+            lo: "Treat S. pyogenes with penicillin.",
+            difficulty: "Easy"
+        }, {
+            id: 40,
+            text: "A microbiology laboratory uses a test where a streak of Staphylococcus aureus is placed perpendicular to a suspected Streptococcus agalactiae isolate on blood agar. The zone of enhanced hemolysis indicates a positive result. What is this test?",
+            options: [
+                "Catalase test",
+                "CAMP test",
+                "Coagulase test",
+                "Optochin test"
+            ],
+            correct: 1,
+            explanation: "CAMP test: S. agalactiae produces the CAMP factor, which enhances the beta-hemolysis of S. aureus. Positive = characteristic arrowhead zone.",
+            trap: "Catalase differentiates Staph/Strep. Coagulase identifies S. aureus.",
+            lo: "Use CAMP test to identify Streptococcus agalactiae.",
+            difficulty: "Moderate"
+        }, {
+            id: 41,
+            text: "A 45-year-old man has a positive IGRA, but his chest X-ray is normal and he has no symptoms. He is from a high-burden country. Which statement is correct regarding his risk to others?",
+            options: [
+                "He is highly infectious and requires airborne isolation",
+                "He has latent TB and is not infectious",
+                "He has active smear-positive TB",
+                "He requires immediate GeneXpert testing"
+            ],
+            correct: 1,
+            explanation: "Latent TB: the organisms are dormant. The patient is asymptomatic, not infectious, and does not transmit M. tuberculosis.",
+            trap: "Active TB with cavitary disease is infectious. Latent TB is not.",
+            lo: "Explain that latent TB is not infectious.",
+            difficulty: "Moderate"
+        }, {
+            id: 42,
+            text: "A 2-year-old presents with wheezing, tachypnea, and a characteristic 'barking' cough. The cause is an enveloped RNA virus. Which virus is most likely?",
+            options: [
+                "Influenza A",
+                "Human metapneumovirus",
+                "RSV",
+                "Rhinovirus"
+            ],
+            correct: 2,
+            explanation: "RSV is the most common cause of bronchiolitis and croup in young children, presenting with barking cough, wheeze, and retractions.",
+            trap: "Influenza causes high fever and myalgia. Rhinovirus causes common cold.",
+            lo: "Diagnose RSV from barking cough and age.",
+            difficulty: "Easy"
+        }, {
+            id: 43,
+            text: "In the Satellitism test on blood agar, Haemophilus influenzae grows only around the Staphylococcus aureus streak. What does this indicate about the nutritional requirements of H. influenzae?",
+            options: [
+                "It requires only Factor X",
+                "It requires only Factor V",
+                "It requires both Factor X and Factor V",
+                "It requires no growth factors"
+            ],
+            correct: 2,
+            explanation: "H. influenzae requires both Factor X (hemin from blood agar) and Factor V (NAD from S. aureus) for growth.",
+            trap: "Other Haemophilus species may require only one factor, making this test differential.",
+            lo: "Explain nutritional requirements of H. influenzae (X and V factors).",
+            difficulty: "Difficult"
+        }, {
+            id: 44,
+            text: "A patient with suspected pulmonary TB has negative sputum smears. The clinician orders GeneXpert MTB/RIF. What does the 'RIF' in the assay name refer to?",
+            options: [
+                "Rifampicin resistance",
+                "Rapid identification feature",
+                "Respiratory infection factor",
+                "Rifampicin susceptibility"
+            ],
+            correct: 0,
+            explanation: "GeneXpert MTB/RIF detects M. tuberculosis DNA and mutations associated with rifampicin resistance. RIF = rifampicin.",
+            trap: "It does not test susceptibility to other drugs. It specifically detects RIF resistance.",
+            lo: "Explain that GeneXpert MTB/RIF detects rifampicin resistance.",
+            difficulty: "Difficult"
+        }, {
+            id: 45,
+            text: "A throat swab from a patient with suspected diphtheria is stained with Albert's stain. The organism appears as green bacilli with dark blue/black granules. What are these granules called?",
+            options: [
+                "Metachromatic granules",
+                "Endospores",
+                "Lipid inclusions",
+                "Polyphosphate bodies"
+            ],
+            correct: 0,
+            explanation: "Corynebacterium diphtheriae shows metachromatic granules (volutin) on Albert's stain. They appear as blue-black granules.",
+            trap: "Endospores are seen in Bacillus. Lipid inclusions are in Mycobacteria.",
+            lo: "Identify metachromatic granules in Corynebacterium diphtheriae.",
+            difficulty: "Moderate"
+        }, {
+            id: 46,
+            text: "An outbreak of atypical pneumonia occurs in a hotel conference center. All cases developed high fever, dry cough, and diarrhea. What is the most likely mode of transmission?",
+            options: [
+                "Person-to-person droplet spread",
+                "Ingestion of contaminated food",
+                "Inhalation of aerosolized contaminated water",
+                "Fecal-oral route"
+            ],
+            correct: 2,
+            explanation: "Legionella pneumophila is transmitted by inhalation of aerosols from contaminated water sources (e.g., air conditioning, shower heads, hot tubs).",
+            trap: "Legionella is NOT person-to-person spread. It is environmental.",
+            lo: "State mode of transmission for Legionella (water aerosols).",
+            difficulty: "Moderate"
+        }, {
+            id: 47,
+            text: "A 35-year-old man with pharyngitis has a throat culture showing non-motile Gram-positive cocci in chains with beta-hemolysis. The organism is resistant to bacitracin and Bactrim. What is the most likely causative agent?",
+            options: [
+                "Streptococcus pyogenes",
+                "Streptococcus agalactiae",
+                "Streptococcus pneumoniae",
+                "Streptococcus mutans"
+            ],
+            correct: 1,
+            explanation: "S. agalactiae (Group B Strep) is beta-hemolytic, bacitracin resistant, and typically resistant to Bactrim.",
+            trap: "S. pyogenes is bacitracin sensitive. S. pneumoniae is alpha-hemolytic.",
+            lo: "Differentiate S. agalactiae from S. pyogenes using bacitracin.",
+            difficulty: "Moderate"
+        }, {
+            id: 48,
+            text: "A patient with suspected TB has a positive Mantoux test and a positive IGRA. However, sputum smear and culture are negative. What is the most appropriate interpretation?",
+            options: [
+                "Active pulmonary TB",
+                "Latent TB infection",
+                "Atypical mycobacterial infection",
+                "False-positive Mantoux due to BCG"
+            ],
+            correct: 1,
+            explanation: "Both Mantoux and IGRA positive indicate infection/exposure. Negative smear and culture, combined with no symptoms, suggest latent TB.",
+            trap: "BCG can cause false-positive Mantoux, but IGRA is specific and not affected by BCG.",
+            lo: "Interpret TB tests in latent vs active disease.",
+            difficulty: "Difficult"
+        }, {
+            id: 49,
+            text: "Which growth medium is specifically used for primary isolation of Mycobacterium tuberculosis from clinical specimens?",
+            options: [
+                "Blood agar",
+                "Chocolate agar",
+                "Lowenstein-Jensen medium",
+                "MacConkey agar"
+            ],
+            correct: 2,
+            explanation: "Lowenstein-Jensen (egg-based) medium is used for primary isolation of M. tuberculosis. It contains malachite green to inhibit normal flora.",
+            trap: "Blood agar and Chocolate agar are for non-fastidious bacteria.",
+            lo: "Select Lowenstein-Jensen medium for M. tuberculosis culture.",
+            difficulty: "Easy"
+        }, {
+            id: 50,
+            text: "A patient with confirmed influenza A infection develops symptoms within 48 hours. Which antiviral agent specifically inhibits neuraminidase and is most effective when started early?",
+            options: [
+                "Rimantadine",
+                "Oseltamivir",
+                "Ribavirin",
+                "Acyclovir"
+            ],
+            correct: 1,
+            explanation: "Oseltamivir is a neuraminidase inhibitor used to treat Influenza A and B. It is most effective within the first 48 hours of symptoms.",
+            trap: "Rimantadine inhibits M2 ion channels (only Influenza A). Ribavirin is for RSV. Acyclovir is for HSV.",
+            lo: "Treat Influenza with oseltamivir (neuraminidase inhibitor).",
+            difficulty: "Moderate"
+        }];
+
+        // ============================================================
+        // APPLICATION LOGIC
+        // ============================================================
+        let currentQ = 0;
+        const totalQ = questions.length;
+        let selectedAnswers = new Array(totalQ).fill(null);
+        let answeredStatus = new Array(totalQ).fill(false);
+        let score = 0;
+
+        const app = document.getElementById('app');
+        const container = document.getElementById('questionsContainer');
+        const navDots = document.getElementById('navDots');
+        const progressFill = document.getElementById('progressFill');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const qCounter = document.getElementById('qCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const finalScreen = document.getElementById('finalScreen');
+
+        function renderNavDots() {
+            navDots.innerHTML = '';
+            for (let i = 0; i < totalQ; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot';
+                if (i === currentQ) dot.classList.add('active');
+                if (answeredStatus[i]) {
+                    const isCorrect = selectedAnswers[i] === questions[i].correct;
+                    dot.classList.add(isCorrect ? 'answered' : 'incorrect');
+                }
+                dot.textContent = i + 1;
+                dot.addEventListener('click', () => goToQuestion(i));
+                navDots.appendChild(dot);
+            }
+        }
+
+        function renderQuestion(index) {
+            const q = questions[index];
+            let html = `
+                <div class="question-card active">
+                    <div class="q-header">
+                        <span>Question ${index+1} of ${totalQ}</span>
+                        <span><span class="badge badge-${q.difficulty === 'Easy' ? 'easy' : q.difficulty === 'Moderate' ? 'mod' : 'hard'}">${q.difficulty}</span></span>
+                    </div>
+                    <div class="q-text">${q.text}</div>
+                    <div class="options">
+            `;
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, i) => {
+                let classes = 'option-item';
+                const selected = selectedAnswers[index] === i;
+                const isAnswered = answeredStatus[index];
+                if (isAnswered) {
+                    classes += ' disabled';
+                    if (i === q.correct) classes += ' correct-answer';
+                    if (selected && i !== q.correct) classes += ' wrong-answer';
+                    if (selected) classes += ' selected';
+                }
+                html += `
+                    <div class="${classes}" data-optindex="${i}" onclick="selectOption(${index}, ${i})">
+                        <span class="option-letter">${letters[i]}.</span>
+                        <span>${opt}</span>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+
+            // Explanation
+            if (answeredStatus[index]) {
+                const correctLetter = letters[q.correct];
+                const isCorrect = selectedAnswers[index] === q.correct;
+                html += `
+                    <div class="explanation-box show">
+                        <strong>✅ Correct Answer: ${correctLetter}</strong><br>
+                        <strong>Explanation:</strong> ${q.explanation}<br><br>
+                        <strong>⚠️ Trap to Avoid:</strong> ${q.trap}<br>
+                        <strong>📘 LO:</strong> ${q.lo}
+                        <div style="margin-top:8px;color:${isCorrect ? '#16a34a' : '#dc2626'};font-weight:600;">
+                            ${isCorrect ? '✔ You answered correctly!' : '✘ You answered incorrectly.'}
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `<div class="explanation-box" id="explanation-${index}"></div>`;
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+            updateProgress();
+            renderNavDots();
+        }
+
+        function goToQuestion(index) {
+            if (index >= 0 && index < totalQ) {
+                currentQ = index;
+                renderQuestion(currentQ);
+                prevBtn.disabled = currentQ === 0;
+                nextBtn.textContent = currentQ === totalQ - 1 ? '📊 Finish' : 'Next ▶';
+                qCounter.textContent = `${currentQ+1} / ${totalQ}`;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function selectOption(qIndex, optIndex) {
+            if (answeredStatus[qIndex]) return;
+            const q = questions[qIndex];
+            answeredStatus[qIndex] = true;
+            selectedAnswers[qIndex] = optIndex;
+            if (optIndex === q.correct) score++;
+            updateScore();
+            renderQuestion(qIndex);
+            renderNavDots();
+            // Auto scroll to explanation
+            const expl = document.querySelector('.explanation-box');
+            if (expl) {
+                setTimeout(() => expl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+            }
+        }
+
+        function updateProgress() {
+            const answered = answeredStatus.filter(s => s).length;
+            const pct = (answered / totalQ) * 100;
+            progressFill.style.width = pct + '%';
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = score;
+        }
+
+        function showFinal() {
+            document.getElementById('questionsContainer').style.display = 'none';
+            document.getElementById('prevBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('navDots').style.display = 'none';
+            document.getElementById('qCounter').style.display = 'none';
+            progressFill.style.width = '100%';
+
+            finalScreen.classList.remove('hidden');
+            document.getElementById('finalScoreNum').textContent = `${score} / ${totalQ}`;
+            const pct = Math.round((score / totalQ) * 100);
+            document.getElementById('finalPercent').textContent = `${pct}%`;
+            let grade = pct >= 80 ? 'Excellent!' : pct >= 60 ? 'Good' : 'Review needed';
+            document.getElementById('finalPercent').innerHTML += ` <span style="font-size:1rem;color:#1a2a3a;">(${grade})</span>`;
+        }
+
+        function renderReview() {
+            const container = document.getElementById('reviewContainer');
+            let html = '<h3 style="margin-bottom:16px;">📝 Incorrect & Flagged Questions</h3>';
+            let count = 0;
+            for (let i = 0; i < totalQ; i++) {
+                const q = questions[i];
+                const selected = selectedAnswers[i];
+                if (selected === null || selected !== q.correct) {
+                    count++;
+                    const correctLetter = ['A', 'B', 'C', 'D'][q.correct];
+                    const selectedLetter = selected !== null ? ['A', 'B', 'C', 'D'][selected] : 'Not answered';
+                    html += `
+                        <div class="review-item">
+                            <strong>Q${i+1}:</strong> ${q.text}<br>
+                            <span style="color:#dc2626;">Your answer: ${selectedLetter}</span><br>
+                            <span style="color:#16a34a;">Correct answer: ${correctLetter}</span><br>
+                            <span style="font-size:0.9rem;color:#4a5a6a;">${q.explanation}</span><br>
+                            <span style="font-size:0.85rem;background:#f1f5f9;padding:2px 8px;border-radius:20px;">⚠️ ${q.trap}</span>
+                        </div>
+                    `;
+                }
+            }
+            if (count === 0) html += '<p style="text-align:center;font-size:1.2rem;">🎉 All correct! Perfect score!</p>';
+            container.innerHTML = html;
+        }
+
+        // Event listeners
+        prevBtn.addEventListener('click', () => {
+            if (currentQ > 0) goToQuestion(currentQ - 1);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQ === totalQ - 1) {
+                if (answeredStatus.filter(s => s).length === totalQ) {
+                    showFinal();
+                } else {
+                    alert('Please answer all questions before finishing.');
+                    // jump to first unanswered
+                    for (let i = 0; i < totalQ; i++) {
+                        if (!answeredStatus[i]) { goToQuestion(i); break; }
+                    }
+                }
+                return;
+            }
+            goToQuestion(currentQ + 1);
+        });
+
+        document.getElementById('reviewBtn').addEventListener('click', () => {
+            renderReview();
+            const btn = document.getElementById('reviewBtn');
+            if (btn.textContent.includes('Incorrect')) {
+                btn.textContent = 'Hide Review';
+            } else {
+                document.getElementById('reviewContainer').innerHTML = '';
+                btn.textContent = '🔍 Review Incorrect Answers';
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            location.reload();
+        });
+
+        // init
+        renderNavDots();
+        goToQuestion(0);
+        updateScore();
+
+        // Global exposure for inline onclick
+        window.selectOption = selectOption;
+        window.goToQuestion = goToQuestion;
+    </script>
+</body>
+</html>
